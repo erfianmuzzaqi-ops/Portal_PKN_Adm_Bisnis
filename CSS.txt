@@ -1,0 +1,6 @@
+* { box-sizing: border-box; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #f8fafc; color: #1e293b; }
+header { background: #1d4ed8; color: #fff; padding: 1.25rem 2rem; }
+nav a { color: #fff; margin-right: 1rem; text-decoration: none; font-weight: 600; }
+main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+section { background: #fff; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

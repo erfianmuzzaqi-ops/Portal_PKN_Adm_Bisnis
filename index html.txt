@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Terpadu PKN - Adm. Bisnis FISIP Yudharta</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .hero { background: linear-gradient(135deg, #0d6efd, #0a58ca); color: white; padding: 2.2rem 1rem; border-radius: 0 0 1.5rem 1.5rem; margin-bottom: 2rem; text-align: center; box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2); }
+    .role-card { transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; border-radius: 1rem; border: none; }
+    .role-card:hover { transform: translateY(-6px); box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.12); }
+    .stat-card { border-radius: 1rem; border: none; transition: transform 0.2s; }
+    .stat-card:hover { transform: translateY(-3px); }
+    .section-view { display: none; }
+    .nav-tabs .nav-link { font-size: 0.78rem; padding: 0.45rem 0.65rem; }
+    .nav-tabs .nav-link.active { border-bottom: 3px solid #0d6efd; background-color: #fff; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #fff; }
+      #printAreaBeritaAcara { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero no-print">
+    <div class="container">
+      <h3 class="fw-bold mb-1"><i class="fa-solid fa-graduation-cap me-2"></i>Portal Layanan PKN Administrasi Bisnis</h3>
+      <p class="mb-0 opacity-75">Fakultas Ilmu Sosial dan Ilmu Politik - Universitas Yudharta Pasuruan</p>
+    </div>
+  </div>
+
+  <div class="container mb-5 no-print">
+    
+    <!-- TOMBOL KEMBALI KE MENU UTAMA -->
+    <div id="backMenuBtn" class="mb-3" style="display: none;">
+      <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="showRoleSelection()">
+        <i class="fa-solid fa-arrow-left me-1"></i> Keluar / Kembali ke Pilih Peran
+      </button>
+    </div>
+
+    <!-- ================= HALAMAN UTAMA: STATISTIK + PILIH 4 PERAN ================= -->
+    <div id="roleSelectionView" class="row justify-content-center g-4">
+      
+      <!-- RINGKASAN STATISTIK PROGRES PKN -->
+      <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Ringkasan Progres Mahasiswa PKN</h6>
+              <small class="text-muted">Total Mahasiswa Terdata: <strong id="stat-total" class="text-dark">...</strong> mahasiswa</small>
+            </div>
+            <button class="btn btn-light btn-sm border text-muted" onclick="loadHomeSummary()" title="Refresh Statistik">
+              <i class="fa-solid fa-rotate-right me-1"></i> Muat Ulang Data
+            </button>
+          </div>
+
+          <div class="row g-3">
+            <!-- 1. Belum Daftar Ujian (Termasuk belum dapat tempat & belum isi form) -->
+            <div class="col-lg-3 col-sm-6">
+              <div class="card stat-card h-100 bg-danger bg-opacity-10 border-start border-danger border-4 p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="text-danger fw-bold small text-uppercase">Belum Daftar Ujian</div>
+                    <h2 class="fw-bold text-danger my-1" id="stat-belum-daftar">-</h2>
+                  </div>
+                  <div class="bg-danger text-white rounded-3 p-2">
+                    <i class="fa-solid fa-hourglass-half fa-lg"></i>
+                  </div>
+                </div>
+                <small class="text-muted" style="font-size: 0.75rem;">Termasuk belum dapat tempat & belum isi form pendataan</small>
+              </div>
+            </div>
+
+            <!-- 2. Daftar Ujian -->
+            <div class="col-lg-3 col-sm-6">
+              <div class="card stat-card h-100 bg-warning bg-opacity-10 border-start border-warning border-4 p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="text-dark fw-bold small text-uppercase">Daftar Ujian</div>
+                    <h2 class="fw-bold text-warning my-1" style="filter: brightness(0.85);" id="stat-daftar-ujian">-</h2>
+                  </div>
+                  <div class="bg-warning text-dark rounded-3 p-2">
+                    <i class="fa-solid fa-calendar-check fa-lg"></i>
+                  </div>
+                </div>
+                <small class="text-muted" style="font-size: 0.75rem;">Sudah mendaftar & menunggu / terjadwal ujian</small>
+              </div>
+            </div>
+
+            <!-- 3. Sudah Ujian -->
+            <div class="col-lg-3 col-sm-6">
+              <div class="card stat-card h-100 bg-primary bg-opacity-10 border-start border-primary border-4 p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="text-primary fw-bold small text-uppercase">Sudah Ujian</div>
+                    <h2 class="fw-bold text-primary my-1" id="stat-sudah-ujian">-</h2>
+                  </div>
+                  <div class="bg-primary text-white rounded-3 p-2">
+                    <i class="fa-solid fa-user-check fa-lg"></i>
+                  </div>
+                </div>
+                <small class="text-muted" style="font-size: 0.75rem;">Telah melaksanakan ujian sidang PKN</small>
+              </div>
+            </div>
+
+            <!-- 4. Sudah Mengumpulkan Berkas Lengkap -->
+            <div class="col-lg-3 col-sm-6">
+              <div class="card stat-card h-100 bg-success bg-opacity-10 border-start border-success border-4 p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="text-success fw-bold small text-uppercase">Berkas Lengkap</div>
+                    <h2 class="fw-bold text-success my-1" id="stat-berkas-lengkap">-</h2>
+                  </div>
+                  <div class="bg-success text-white rounded-3 p-2">
+                    <i class="fa-solid fa-folder-check fa-lg"></i>
+                  </div>
+                </div>
+                <small class="text-muted" style="font-size: 0.75rem;">Sudah mengumpulkan berkas akhir lengkap</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUDUL PILIH PERAN -->
+      <div class="col-12 text-center mt-4 mb-0">
+        <h5 class="text-secondary fw-bold">Silakan Pilih Akses Layanan Anda:</h5>
+      </div>
+
+      <!-- 1. MAHASISWA -->
+      <div class="col-md-3 col-sm-6">
+        <div class="card role-card text-center p-4 bg-white h-100 shadow-sm" onclick="switchView('mahasiswa'); loadGlobalDataPublic();">
+          <div class="card-body">
+            <i class="fa-solid fa-user-graduate fa-3x text-primary mb-3"></i>
+            <h5 class="fw-bold">Mahasiswa</h5>
+            <p class="text-muted small mb-0">Cek status mandiri & lihat rekap tabel seluruh mahasiswa (Read-Only).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. KAPRODI -->
+      <div class="col-md-3 col-sm-6">
+        <div class="card role-card text-center p-4 bg-white h-100 shadow-sm" onclick="openLoginModal('kaprodi', 'Kaprodi')">
+          <div class="card-body">
+            <i class="fa-solid fa-user-tie fa-3x text-success mb-3"></i>
+            <h5 class="fw-bold">Kaprodi</h5>
+            <p class="text-muted small mb-0">Monitoring progres, atur jadwal & penguji ujian.</p>
+            <span class="badge bg-light text-dark border mt-2"><i class="fa-solid fa-lock me-1"></i>Login</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DOSEN -->
+      <div class="col-md-3 col-sm-6">
+        <div class="card role-card text-center p-4 bg-white h-100 shadow-sm" onclick="openLoginModal('dosen', 'Dosen')">
+          <div class="card-body">
+            <i class="fa-solid fa-chalkboard-user fa-3x text-warning mb-3"></i>
+            <h5 class="fw-bold">Dosen</h5>
+            <p class="text-muted small mb-0">Surat tugas pembimbing, jadwal menguji, & bimbingan.</p>
+            <span class="badge bg-light text-dark border mt-2"><i class="fa-solid fa-lock me-1"></i>Login</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. TU -->
+      <div class="col-md-3 col-sm-6">
+        <div class="card role-card text-center p-4 bg-white h-100 shadow-sm" onclick="openLoginModal('tu', 'Tata Usaha (TU)')">
+          <div class="card-body">
+            <i class="fa-solid fa-building-user fa-3x text-danger mb-3"></i>
+            <h5 class="fw-bold">Tata Usaha (TU)</h5>
+            <p class="text-muted small mb-0">Admin penuh, edit data, & cetak Berita Acara Penilaian.</p>
+            <span class="badge bg-light text-dark border mt-2"><i class="fa-solid fa-lock me-1"></i>Login</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= VIEW 1: MAHASISWA (READ-ONLY) ================= -->
+    <div id="view-mahasiswa" class="section-view">
+      <div class="card shadow-sm p-4 border-0 rounded-4 mb-4">
+        <h4 class="text-primary fw-bold mb-3"><i class="fa-solid fa-id-card me-2"></i>Layanan Mandiri Mahasiswa PKN</h4>
+        
+        <div class="row g-2 mb-4">
+          <div class="col-md-4">
+            <a href="https://forms.gle/vDwidKjEvukaMMrM6" target="_blank" class="btn btn-outline-primary w-100 p-3 text-start h-100">
+              <div class="fw-bold"><i class="fa-solid fa-file-pen me-1"></i> 1. Form Pendataan</div>
+              <small class="text-muted d-block mt-1">Isi jika baru mendapat tempat magang</small>
+            </a>
+          </div>
+          <div class="col-md-4">
+            <a href="https://forms.gle/bXy7NqDwKEtYPvzz9" target="_blank" class="btn btn-outline-warning w-100 p-3 text-start h-100">
+              <div class="fw-bold"><i class="fa-solid fa-calendar-check me-1"></i> 2. Form Daftar Ujian</div>
+              <small class="text-muted d-block mt-1">Daftar ujian jika laporan sudah disetujui Pembimbing</small>
+            </a>
+          </div>
+          <div class="col-md-4">
+            <a href="https://forms.gle/8YXqgkrFn79VDXY78" target="_blank" class="btn btn-outline-success w-100 p-3 text-start h-100">
+              <div class="fw-bold"><i class="fa-solid fa-folder-plus me-1"></i> 3.a Form Berkas Akhir (Angkatan 2023 & 2022)</div>
+              <small class="text-muted d-block mt-1">Upload berkas & pengesahan pasca ujian jika sudah mendapat ACC Revisi</small>
+            </a>
+          </div>
+          <div class="col-md-4">
+            <a href="https://forms.gle/c7VMYnBjj6Ltin9f8" target="_blank" class="btn btn-outline-success w-100 p-3 text-start h-100">
+              <div class="fw-bold"><i class="fa-solid fa-folder-plus me-1"></i> 3.b Form Berkas Akhir (Angkatan 2024)</div>
+              <small class="text-muted d-block mt-1">Upload berkas & pengesahan pasca ujian jika sudah mendapat ACC Revisi</small>
+            </a>
+          </div>
+        </div>
+
+        <hr>
+        <label class="form-label fw-bold text-dark"><i class="fa-solid fa-magnifying-glass me-1"></i> Cek Status PKN, Pembimbing, Penguji & Jadwal Ujian Mandiri:</label>
+        <div class="input-group mb-3">
+          <input type="text" id="inputNIM" class="form-control form-control-lg" placeholder="Masukkan NIM Anda (Contoh: 202469090030)" onkeypress="if(event.key==='Enter') searchStudent()">
+          <button class="btn btn-primary px-4 fw-bold" type="button" id="btnSearchMhs" onclick="searchStudent()">Cek Jadwal & Status</button>
+        </div>
+
+        <div id="resultContainer" class="mt-3 p-3 bg-light rounded-3 border" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-secondary">STATUS SAAT INI:</span>
+            <span id="resStatusBadge" class="badge fs-6"></span>
+          </div>
+          <table class="table table-sm table-borderless mb-0">
+            <tr><th width="32%">Nama Lengkap</th><td id="resNama" class="fw-bold"></td></tr>
+            <tr><th>NIM / Kelas</th><td><span id="resNim"></span> / Kelas <span id="resKelas"></span></td></tr>
+            <tr><th>Judul Laporan</th><td id="resJudul"></td></tr>
+            <tr><th>Tempat Magang</th><td id="resTempat"></td></tr>
+            <tr><th>Dosen Pembimbing</th><td id="resPembimbing"></td></tr>
+            <tr><th>Dosen Penguji</th><td id="resPenguji"></td></tr>
+            <tr><th>Jadwal Ujian</th><td id="resJadwal" class="fw-bold text-primary"></td></tr>
+            <tr><th>Ruang / Tempat</th><td id="resRuang"></td></tr>
+            <tr><th>Status Berkas</th><td><span id="resStatusBerkas" class="badge bg-secondary"></span></td></tr>
+            <tr><th>Keterangan Revisi</th><td id="resKetRevisi" class="text-danger fw-bold"></td></tr>
+          </table>
+          <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+            <a id="btnST" href="#" target="_blank" class="btn btn-danger btn-sm" style="display:none;"><i class="fa-solid fa-file-pdf me-1"></i> Unduh ST Pembimbing</a>
+            <a id="btnZoom" href="#" target="_blank" class="btn btn-success btn-sm" style="display:none;"><i class="fa-solid fa-video me-1"></i> Masuk Ruang Zoom Ujian</a>
+          </div>
+        </div>
+        <div id="notFound" class="alert alert-warning mt-3 text-center" style="display: none;">NIM tidak ditemukan. Pastikan NIM yang diketik sudah benar.</div>
+      </div>
+
+      <!-- TABEL REKAP MAHASISWA (READ-ONLY) -->
+      <div class="card shadow-sm p-4 border-0 rounded-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-table me-2 text-primary"></i>Rekap Tabel Status Mahasiswa PKN</h5>
+          <input type="text" id="searchPublic" class="form-control form-control-sm" style="width: 220px;" placeholder="Cari nama / NIM..." onkeyup="renderPublicTable()">
+        </div>
+
+        <ul class="nav nav-tabs mb-3" id="statusTabsPublic" role="tablist">
+          <li class="nav-item"><button class="nav-link active fw-bold" onclick="setTabFilterPublic('ALL', this)">Semua <span class="badge bg-secondary ms-1" id="pub-count-ALL">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-danger" onclick="setTabFilterPublic('BELUM_FORM', this)">Belum Isi Form <span class="badge bg-danger ms-1" id="pub-count-BELUM_FORM">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-warning" onclick="setTabFilterPublic('BELUM_TEMPAT', this)">Belum Dapat Tempat <span class="badge bg-warning text-dark ms-1" id="pub-count-BELUM_TEMPAT">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-secondary" onclick="setTabFilterPublic('BELUM_DAFTAR', this)">Belum Daftar Ujian <span class="badge bg-secondary ms-1" id="pub-count-BELUM_DAFTAR">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-info" onclick="setTabFilterPublic('DAFTAR_UJIAN', this)">Daftar Ujian <span class="badge bg-info text-dark ms-1" id="pub-count-DAFTAR_UJIAN">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-success" onclick="setTabFilterPublic('SUDAH_UJIAN', this)">Sudah Ujian <span class="badge bg-success ms-1" id="pub-count-SUDAH_UJIAN">0</span></button></li>
+        </ul>
+
+        <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+          <table class="table table-bordered table-hover align-middle table-sm">
+            <thead class="table-dark sticky-top">
+              <tr>
+                <th>No</th>
+                <th>Nama / NIM</th>
+                <th>Tempat Magang</th>
+                <th>Pembimbing & Penguji</th>
+                <th>Jadwal Ujian</th>
+                <th>Status Ujian</th>
+                <th>Status Berkas</th>
+                <th>Ket. Revisi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPublic">
+              <tr><td colspan="8" class="text-center py-3 text-muted">Memuat rekap data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= VIEW 2: KAPRODI ================= -->
+    <div id="view-kaprodi" class="section-view">
+      <div class="card shadow-sm p-4 border-0 rounded-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h4 class="text-success fw-bold mb-0"><i class="fa-solid fa-user-tie me-2"></i>Dashboard Kaprodi</h4>
+            <p class="text-muted small mb-0">Monitoring tahapan PKN, atur jadwal ujian, & rekap beban dosen.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm fw-bold" onclick="openRekapDosenModal()"><i class="fa-solid fa-chart-bar me-1"></i> Rekap Jumlah Dosen</button>
+            <input type="text" id="searchKaprodi" class="form-control form-control-sm" style="width: 220px;" placeholder="Cari nama / NIM..." onkeyup="renderKaprodiTable()">
+          </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-3" id="statusTabsKaprodi" role="tablist">
+          <li class="nav-item"><button class="nav-link active fw-bold" onclick="setTabFilterKaprodi('ALL', this)">Semua <span class="badge bg-secondary ms-1" id="k-count-ALL">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-danger" onclick="setTabFilterKaprodi('BELUM_FORM', this)">Belum Isi Form <span class="badge bg-danger ms-1" id="k-count-BELUM_FORM">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-warning" onclick="setTabFilterKaprodi('BELUM_TEMPAT', this)">Belum Dapat Tempat <span class="badge bg-warning text-dark ms-1" id="k-count-BELUM_TEMPAT">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-secondary" onclick="setTabFilterKaprodi('BELUM_DAFTAR', this)">Belum Daftar Ujian <span class="badge bg-secondary ms-1" id="k-count-BELUM_DAFTAR">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-info" onclick="setTabFilterKaprodi('DAFTAR_UJIAN', this)">Daftar Ujian <span class="badge bg-info text-dark ms-1" id="k-count-DAFTAR_UJIAN">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-success" onclick="setTabFilterKaprodi('SUDAH_UJIAN', this)">Sudah Ujian <span class="badge bg-success ms-1" id="k-count-SUDAH_UJIAN">0</span></button></li>
+        </ul>
+        
+        <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+          <table class="table table-bordered table-hover align-middle table-sm">
+            <thead class="table-dark sticky-top">
+              <tr>
+                <th>No</th>
+                <th>Nama / NIM</th>
+                <th>Tempat Magang</th>
+                <th>Pembimbing & Penguji</th>
+                <th>Jadwal Ujian</th>
+                <th>Status Ujian</th>
+                <th>Status Berkas (AL)</th>
+                <th>Ket. Revisi (AN)</th>
+                <th>Aksi Kaprodi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyKaprodi">
+              <tr><td colspan="9" class="text-center py-4">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= VIEW 3: DOSEN ================= -->
+    <div id="view-dosen" class="section-view">
+      <div class="card shadow-sm p-4 border-0 rounded-4">
+        <h4 class="text-warning fw-bold mb-1"><i class="fa-solid fa-chalkboard-user me-2"></i>Portal Dosen (Pembimbing & Penguji)</h4>
+        <p class="text-muted small mb-3">Pilih nama Anda dari daftar di bawah untuk melihat Surat Tugas Pembimbing, jadwal menguji, serta progres bimbingan mahasiswa.</p>
+        
+        <div class="row g-2 mb-4 align-items-center">
+          <div class="col-md-6">
+            <select id="selectDosen" class="form-select" onchange="filterDosen()">
+              <option value="">-- Memuat daftar nama dosen... --</option>
+            </select>
+          </div>
+          <div class="col-md-auto">
+            <button class="btn btn-warning text-dark fw-bold" onclick="initDropdownDosen()">
+              <i class="fa-solid fa-rotate me-1"></i> Muat Ulang
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Nama Mahasiswa</th>
+                <th>NIM</th>
+                <th>Peran</th>
+                <th>Judul Laporan</th>
+                <th>Jadwal & Ruang Menguji</th>
+                <th>Status Ujian</th>
+                <th>Surat Tugas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDosen">
+              <tr><td colspan="7" class="text-center text-muted py-4">Silakan pilih nama dosen pada pilihan di atas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= VIEW 4: TATA USAHA (TU) ================= -->
+    <div id="view-tu" class="section-view">
+      <div class="card shadow-sm p-4 border-0 rounded-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h4 class="text-danger fw-bold mb-0"><i class="fa-solid fa-building-user me-2"></i>Panel Admin Tata Usaha (TU)</h4>
+            <p class="text-muted small mb-0">Akses penuh edit seluruh data mahasiswa & cetak langsung Berita Acara Penilaian Ujian.</p>
+          </div>
+          <input type="text" id="searchTU" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari nama / NIM..." onkeyup="renderTUTable()">
+        </div>
+
+        <ul class="nav nav-tabs mb-3" id="statusTabsTU" role="tablist">
+          <li class="nav-item"><button class="nav-link active fw-bold" onclick="setTabFilterTU('ALL', this)">Semua <span class="badge bg-secondary ms-1" id="tu-count-ALL">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-danger" onclick="setTabFilterTU('BELUM_FORM', this)">Belum Isi Form <span class="badge bg-danger ms-1" id="tu-count-BELUM_FORM">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-warning" onclick="setTabFilterTU('BELUM_TEMPAT', this)">Belum Dapat Tempat <span class="badge bg-warning text-dark ms-1" id="tu-count-BELUM_TEMPAT">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-secondary" onclick="setTabFilterTU('BELUM_DAFTAR', this)">Belum Daftar Ujian <span class="badge bg-secondary ms-1" id="tu-count-BELUM_DAFTAR">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-info" onclick="setTabFilterTU('DAFTAR_UJIAN', this)">Daftar Ujian <span class="badge bg-info text-dark ms-1" id="tu-count-DAFTAR_UJIAN">0</span></button></li>
+          <li class="nav-item"><button class="nav-link fw-bold text-success" onclick="setTabFilterTU('SUDAH_UJIAN', this)">Sudah Ujian <span class="badge bg-success ms-1" id="tu-count-SUDAH_UJIAN">0</span></button></li>
+        </ul>
+
+        <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+          <table class="table table-bordered table-hover align-middle table-sm">
+            <thead class="table-dark sticky-top">
+              <tr>
+                <th>No</th>
+                <th>Nama / NIM</th>
+                <th>Tempat Magang</th>
+                <th>Pembimbing & Penguji</th>
+                <th>Jadwal Ujian</th>
+                <th>Status Ujian</th>
+                <th>Status Berkas</th>
+                <th>Ket. Revisi</th>
+                <th>Aksi Admin TU</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTU">
+              <tr><td colspan="9" class="text-center py-4">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ================= MODAL LOGIN ================= -->
+  <div class="modal fade no-print" id="modalLogin" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-dark text-white">
+          <h6 class="modal-title"><i class="fa-solid fa-lock me-2"></i>Login <span id="loginRoleTitle"></span></h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="loginTargetRole">
+          <div id="loginError" class="alert alert-danger py-1 small" style="display: none;"></div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Username</label>
+            <input type="text" id="loginUsername" class="form-control form-control-sm" placeholder="Masukkan username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Password</label>
+            <input type="text" id="loginPassword" class="form-control form-control-sm" placeholder="Masukkan password" onkeypress="if(event.key==='Enter') submitLogin()">
+          </div>
+          <button type="button" id="btnSubmitLogin" class="btn btn-primary btn-sm w-100 fw-bold" onclick="submitLogin()">
+            <i class="fa-solid fa-right-to-bracket me-1"></i> Masuk
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL ATUR JADWAL (KAPRODI) ================= -->
+  <div class="modal fade no-print" id="modalJadwalKaprodi" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title">Atur Jadwal & Penguji Ujian</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="kapRowIdx">
+          <div class="mb-2"><label class="small fw-bold">Mahasiswa:</label><input type="text" id="kapNamaMhs" class="form-control form-control-sm bg-light" readonly></div>
+          <div class="mb-2">
+            <label class="small fw-bold">Dosen Penguji:</label>
+            <select id="kapPenguji" class="form-select form-select-sm">
+              <option value="">-- Pilih Dosen Penguji --</option>
+            </select>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="small fw-bold">Hari:</label><input type="text" id="kapHari" class="form-control form-control-sm" placeholder="Cth: Senin"></div>
+            <div class="col-6"><label class="small fw-bold">Tanggal Ujian:</label><input type="text" id="kapTanggal" class="form-control form-control-sm" placeholder="Cth: 16 November 2026"></div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6"><label class="small fw-bold">Waktu:</label><input type="text" id="kapWaktu" class="form-control form-control-sm" placeholder="Cth: 09.00 WIB"></div>
+            <div class="col-6"><label class="small fw-bold">Ruang / Tempat:</label><input type="text" id="kapTempat" class="form-control form-control-sm" placeholder="Cth: Ruang 4.2 / ONLINE"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-success btn-sm fw-bold" id="btnSaveKaprodi" onclick="saveJadwalKaprodi()">Simpan Jadwal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL REKAP DOSEN (KAPRODI) ================= -->
+  <div class="modal fade no-print" id="modalRekapDosen" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title"><i class="fa-solid fa-chart-bar me-2"></i>Rekap Jumlah Bimbingan & Menguji Dosen</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <table class="table table-sm table-bordered table-striped">
+            <thead class="table-secondary">
+              <tr>
+                <th>No</th>
+                <th>Nama Dosen</th>
+                <th class="text-center">Jumlah Membimbing</th>
+                <th class="text-center">Jumlah Menguji</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapDosen"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL EDIT LENGKAP (ADMIN TU) ================= -->
+  <div class="modal fade no-print" id="modalEditTU" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="fa-solid fa-pen-to-square me-2"></i>Edit Lengkap Data Mahasiswa (Admin TU)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="tuRowIdx">
+          <div class="mb-2"><label class="small fw-bold">Mahasiswa:</label><input type="text" id="tuNamaMhs" class="form-control form-control-sm bg-light" readonly></div>
+          <div class="mb-2"><label class="small fw-bold">Judul Laporan PKN:</label><textarea id="tuJudul" class="form-control form-control-sm" rows="2"></textarea></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="small fw-bold">Tempat Magang:</label><input type="text" id="tuTempatMagang" class="form-control form-control-sm"></div>
+            <div class="col-6"><label class="small fw-bold">Status Ujian (Kolom AJ):</label>
+              <select id="tuStatusUjian" class="form-select form-select-sm">
+                <option value="BELUM MENGISI FORM PENDATAAN PKN">BELUM MENGISI FORM PENDATAAN PKN</option>
+                <option value="BELUM DAFTAR UJIAN">BELUM DAFTAR UJIAN</option>
+                <option value="DAFTAR UJIAN">DAFTAR UJIAN</option>
+                <option value="SUDAH UJIAN">SUDAH UJIAN</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="small fw-bold">Status Berkas:</label>
+              <select id="tuStatusBerkas" class="form-select form-select-sm">
+                <option value="belum mengumpulkan berkas">belum mengumpulkan berkas</option>
+                <option value="berkas baru masuk (belum di cek)">berkas baru masuk (belum di cek)</option>
+                <option value="berkas Kurang (revisi)">berkas Kurang (revisi)</option>
+                <option value="berkas lengkap">berkas lengkap</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="small fw-bold">Keterangan Revisi:</label>
+              <input type="text" id="tuKetRevisi" class="form-control form-control-sm" placeholder="Isi jika status revisi">
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="small fw-bold">Dosen Pembimbing:</label><input type="text" id="tuPembimbing" class="form-control form-control-sm"></div>
+            <div class="col-6">
+              <label class="small fw-bold">Dosen Penguji:</label>
+              <select id="tuPenguji" class="form-select form-select-sm">
+                <option value="">-- Pilih Dosen Penguji --</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-3"><label class="small fw-bold">Hari:</label><input type="text" id="tuHari" class="form-control form-control-sm"></div>
+            <div class="col-3"><label class="small fw-bold">Tanggal Ujian:</label><input type="text" id="tuTanggal" class="form-control form-control-sm"></div>
+            <div class="col-3"><label class="small fw-bold">Waktu:</label><input type="text" id="tuWaktu" class="form-control form-control-sm"></div>
+            <div class="col-3"><label class="small fw-bold">Ruang / Tempat:</label><input type="text" id="tuRuang" class="form-control form-control-sm"></div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6"><label class="small fw-bold">Link Drive Berkas PKN (Kolom AH):</label><input type="text" id="tuDrivePKN" class="form-control form-control-sm"></div>
+            <div class="col-6"><label class="small fw-bold">Link Zoom / Online:</label><input type="text" id="tuZoom" class="form-control form-control-sm"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-danger btn-sm fw-bold" id="btnSaveTU" onclick="saveAdminTU()">Simpan Semua Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= AREA CETAK BERITA ACARA PENILAIAN (4 HALAMAN) ================= -->
+  <div id="printAreaBeritaAcara" style="display: none; padding: 20px; font-family: 'Times New Roman', serif; color: #000; font-size: 11pt; line-height: 1.5;">
+    <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 20px;">
+      <h4 style="margin: 0; font-weight: bold; font-size: 14pt;">UNIVERSITAS YUDHARTA PASURUAN</h4>
+      <h5 style="margin: 2px 0; font-weight: bold; font-size: 12pt;">FAKULTAS ILMU SOSIAL DAN ILMU POLITIK (FISIP)</h5>
+      <p style="margin: 0; font-size: 10pt;">Jl. Yudharta No. 07 Sengonagun Purwosari Pasuruan Jawa Timur 67162 | Website: fisip.yudharta.ac.id</p>
+    </div>
+
+    <!-- HALAMAN 1 -->
+    <div style="page-break-after: always; min-height: 95vh;">
+      <h5 style="text-align: center; text-decoration: underline; font-weight: bold; margin-bottom: 3px; font-size: 12pt;">BERITA ACARA UJIAN PRAKTEK KERJA NYATA (PKN)</h5>
+      <p style="text-align: center; margin-top: 0; font-size: 11pt;">Program Studi Administrasi Bisnis &nbsp;|&nbsp; Jenjang : S1</p>
+      <p style="margin-top: 15px;">Pada hari ini Tanggal <span id="baTanggal">........................</span>, telah dilaksanakan Ujian Praktek Kerja Nyata (PKN) Program Studi Administrasi Bisnis terhadap mahasiswa:</p>
+      <table style="width: 100%; margin: 15px 0; font-size: 11pt;">
+        <tr><td width="25%">Nama</td><td width="3%">:</td><td><strong id="baNama"></strong></td></tr>
+        <tr><td>NIM</td><td>:</td><td><span id="baNim"></span></td></tr>
+        <tr><td>Judul</td><td>:</td><td><span id="baJudul"></span></td></tr>
+        <tr><td>Dosen Penguji</td><td>:</td><td><span id="baPenguji"></span></td></tr>
+        <tr><td>Dosen Pembimbing</td><td>:</td><td><span id="baPembimbing"></span></td></tr>
+      </table>
+      <p style="margin-top: 25px; font-weight: bold; margin-bottom: 5px;">Keterangan Nilai:</p>
+      <table border="1" style="width: 100%; border-collapse: collapse; text-align: center; font-size: 10pt; margin-bottom: 40px;">
+        <tr style="background-color: #f2f2f2;">
+          <th style="padding: 5px;">Nilai Huruf</th><th style="padding: 5px;">Rentang Angka</th><th style="padding: 5px;">Nilai Huruf</th><th style="padding: 5px;">Rentang Angka</th>
+        </tr>
+        <tr><td>A = 86-100</td><td>A- = 81-85,9</td><td>B+ = 76-80,9</td><td>B = 70-75,9</td></tr>
+        <tr><td>B- = 66-69,9</td><td>C+ = 61-65,9</td><td>C = 56-60,9</td><td>D = 41-55,9 / E = &lt;41</td></tr>
+      </table>
+      <table style="width: 100%; margin-top: 40px; text-align: center; font-size: 11pt;">
+        <tr>
+          <td width="50%">Dosen Pembimbing,<br><br><br><br><u><strong id="baTtdPembimbing"></strong></u></td>
+          <td width="50%">Pasuruan, <span id="baTglTtd"></span><br>Dosen Penguji,<br><br><br><br><u><strong id="baTtdPenguji"></strong></u></td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- HALAMAN 2 -->
+    <div style="page-break-before: always; page-break-after: always; min-height: 95vh;">
+      <h5 style="text-align: center; font-weight: bold; font-size: 12pt; margin-bottom: 15px; text-decoration: underline;">LAMPIRAN BERITA ACARA UJIAN PRAKTEK KERJA NYATA</h5>
+      <table style="width: 100%; margin-bottom: 15px; font-size: 11pt;">
+        <tr><td width="15%">Nama</td><td width="3%">:</td><td><strong id="baNama2"></strong></td></tr>
+        <tr><td>NIM</td><td>:</td><td><span id="baNim2"></span></td></tr>
+        <tr><td>Judul</td><td>:</td><td><span id="baJudul2"></span></td></tr>
+      </table>
+      <p style="font-weight: bold; margin-bottom: 5px; margin-top: 15px;">Revisi Dosen Penguji :</p>
+      <div style="border: 1px solid #000; min-height: 380px; padding: 12px; font-size: 10.5pt; line-height: 2;">
+        .......................................................................................................................................................................<br>
+        .......................................................................................................................................................................<br>
+        .......................................................................................................................................................................<br>
+        .......................................................................................................................................................................<br>
+        .......................................................................................................................................................................<br>
+        .......................................................................................................................................................................<br>
+        .......................................................................................................................................................................<br>
+      </div>
+    </div>
+
+    <!-- HALAMAN 3 -->
+    <div style="page-break-before: always; page-break-after: always; min-height: 95vh;">
+      <h5 style="text-align: center; font-weight: bold; font-size: 12pt; margin-bottom: 15px; text-decoration: underline;">PENILAIAN BIMBINGAN PRAKTEK KERJA NYATA</h5>
+      <table style="width: 100%; margin-bottom: 15px; font-size: 11pt;">
+        <tr><td width="22%">Nama Pembimbing</td><td width="3%">:</td><td><strong id="baPembimbing2"></strong></td></tr>
+        <tr><td>Nama Mahasiswa</td><td>:</td><td><strong id="baNama3"></strong></td></tr>
+        <tr><td>Program Studi</td><td>:</td><td>ADMINISTRASI BISNIS</td></tr>
+        <tr><td>Judul</td><td>:</td><td><span id="baJudul3"></span></td></tr>
+      </table>
+      <p style="font-weight: bold; margin-top: 15px; margin-bottom: 5px;">Penilaian:</p>
+      <table border="1" style="width: 100%; border-collapse: collapse; font-size: 11pt; margin-bottom: 20px;">
+        <tr style="background-color: #f2f2f2; text-align: center;">
+          <th style="padding: 6px; width: 8%;">No</th><th style="padding: 6px; text-align: left;">Komponen Penilaian</th><th style="padding: 6px; width: 18%;">Nilai Angka</th><th style="padding: 6px; width: 18%;">Nilai Huruf</th>
+        </tr>
+        <tr><td style="text-align: center; padding: 6px;">1.</td><td style="padding: 6px;">Kelakuan dan Disiplin</td><td></td><td></td></tr>
+        <tr><td style="text-align: center; padding: 6px;">2.</td><td style="padding: 6px;">Inisiatif dan Motivasi</td><td></td><td></td></tr>
+        <tr><td style="text-align: center; padding: 6px;">3.</td><td style="padding: 6px;">Penguasaan Konsep</td><td></td><td></td></tr>
+        <tr><td style="text-align: center; padding: 6px;">4.</td><td style="padding: 6px;">Kreativitas</td><td></td><td></td></tr>
+        <tr style="font-weight: bold;"><td colspan="2" style="text-align: right; padding: 6px;">Nilai Akhir :</td><td></td><td></td></tr>
+      </table>
+      <p style="font-size: 10pt; margin-bottom: 5px;"><strong>Keterangan Nilai :</strong> A = 86-100 | A- = 81-85 | B+ = 76-80 | B = 70-75 | B- = 66-69 | C+ = 61-65 | C = 56-60 | D = 41-55 | E = &lt;41</p>
+      <p style="font-size: 10pt; margin-bottom: 30px;">Nilai Akhir = (Komponen 1 + 2 + 3 + 4) / 4</p>
+      <table style="width: 100%; margin-top: 30px; text-align: center; font-size: 11pt;">
+        <tr><td width="50%"></td><td width="50%">Pasuruan, <span id="baTglTtd2"></span><br>Dosen Pembimbing,<br><br><br><br><u><strong id="baTtdPembimbing2"></strong></u></td></tr>
+      </table>
+    </div>
+
+    <!-- HALAMAN 4 -->
+    <div style="page-break-before: always; min-height: 95vh;">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <h5 style="margin: 0; font-weight: bold; font-size: 11pt;">NILAI AKHIR PRAKTEK KERJA NYATA</h5>
+        <h5 style="margin: 0; font-weight: bold; font-size: 11pt;">FAKULTAS ILMU SOSIAL DAN ILMU POLITIK</h5>
+        <h5 style="margin: 0; font-weight: bold; font-size: 11pt;">UNIVERSITAS YUDHARTA PASURUAN</h5>
+      </div>
+      <table style="width: 100%; margin-bottom: 15px; font-size: 11pt;">
+        <tr><td width="20%">Nama Mahasiswa</td><td width="3%">:</td><td><strong id="baNama4"></strong></td></tr>
+        <tr><td>NIM</td><td>:</td><td><span id="baNim4"></span></td></tr>
+        <tr><td>Program Studi</td><td>:</td><td>ADMINISTRASI BISNIS</td></tr>
+        <tr><td>Judul</td><td>:</td><td><span id="baJudul4"></span></td></tr>
+      </table>
+      <table border="1" style="width: 100%; border-collapse: collapse; text-align: center; font-size: 10pt; margin-bottom: 20px;">
+        <tr style="background-color: #f2f2f2;">
+          <th style="padding: 6px;">Dosen Pembimbing (40%)</th><th style="padding: 6px;">Penguji (30%)</th><th style="padding: 6px;">Pembimbing Lapangan (30%)</th><th style="padding: 6px;" colspan="2">Nilai Akhir</th>
+        </tr>
+        <tr><td style="height: 35px;"></td><td></td><td></td><td style="width: 12%;">Angka</td><td style="width: 12%;">Huruf</td></tr>
+      </table>
+      <p style="font-size: 10pt; margin-bottom: 30px;"><strong>Keterangan Nilai :</strong> A = 86-100 | A- = 81-85,9 | B+ = 76-80,9 | B = 70-75,9 | B- = 66-69,9 | C+ = 61-65,9 | C = 56-60,9 | D = 41-55,9 | E = &lt;41</p>
+      <table style="width: 100%; margin-top: 40px; text-align: center; font-size: 11pt;">
+        <tr><td width="50%"></td><td width="50%">Pasuruan, <span id="baTglTtd3"></span><br>Kaprodi Administrasi Bisnis<br><br><br><br><u><strong>Dr. Amma Fazizah, S.Sos., M.AB</strong></u><br><span style="font-size: 10pt;">NIP.Y 0691103040</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    var globalData = [];
+    var currentTabPublic = 'ALL';
+    var currentTabKaprodi = 'ALL';
+    var currentTabTU = 'ALL';
+    var loginModalInstance = null;
+
+    // Muat statistik saat halaman pertama kali dibuka
+    document.addEventListener('DOMContentLoaded', function() {
+      loadHomeSummary();
+    });
+
+    function loadHomeSummary() {
+      document.getElementById('stat-total').innerText = 'memuat...';
+      google.script.run.withSuccessHandler(function(data) {
+        globalData = Array.isArray(data) ? data : [];
+        updateHomeSummaryCards(globalData);
+      }).getAllMahasiswa();
+    }
+
+    function updateHomeSummaryCards(dataList) {
+      var belumDaftar = 0;
+      var daftarUjian = 0;
+      var sudahUjian = 0;
+      var berkasLengkap = 0;
+
+      dataList.forEach(function(row) {
+        var stUjian = String(row.statusUjian || '').toUpperCase().trim();
+        var tempat = String(row.tempatMagang || '').toUpperCase().trim();
+        var stBerkas = String(row.statusBerkas || '').toLowerCase().trim();
+
+        // 1. Cek Kategori Ujian
+        if (stUjian.indexOf('SUDAH UJIAN') !== -1) {
+          sudahUjian++;
+        } else if (stUjian === 'DAFTAR UJIAN') {
+          daftarUjian++;
+        } else {
+          // Mencakup BELUM DAFTAR UJIAN, BELUM MENGISI FORM, atau tempat magang kosong
+          belumDaftar++;
+        }
+
+        // 2. Cek Berkas Lengkap (Status berkas = 1 atau mengandung kata 'lengkap')
+        if (stBerkas === '1' || stBerkas.indexOf('lengkap') !== -1) {
+          berkasLengkap++;
+        }
+      });
+
+      document.getElementById('stat-total').innerText = dataList.length;
+      document.getElementById('stat-belum-daftar').innerText = belumDaftar;
+      document.getElementById('stat-daftar-ujian').innerText = daftarUjian;
+      document.getElementById('stat-sudah-ujian').innerText = sudahUjian;
+      document.getElementById('stat-berkas-lengkap').innerText = berkasLengkap;
+    }
+
+    function switchView(role) {
+      document.getElementById('roleSelectionView').style.display = 'none';
+      document.getElementById('backMenuBtn').style.display = 'block';
+      document.querySelectorAll('.section-view').forEach(function(el) { el.style.display = 'none'; });
+      document.getElementById('view-' + role).style.display = 'block';
+    }
+
+    function showRoleSelection() {
+      document.getElementById('roleSelectionView').style.display = 'flex';
+      document.getElementById('backMenuBtn').style.display = 'none';
+      document.querySelectorAll('.section-view').forEach(function(el) { el.style.display = 'none'; });
+      loadHomeSummary(); // Perbarui statistik terbaru saat kembali ke menu utama
+    }
+
+    function openLoginModal(role, roleLabel) {
+      document.getElementById('loginTargetRole').value = role;
+      document.getElementById('loginRoleTitle').innerText = roleLabel;
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginError').style.display = 'none';
+      loginModalInstance = new bootstrap.Modal(document.getElementById('modalLogin'));
+      loginModalInstance.show();
+    }
+
+    function submitLogin() {
+      var role = document.getElementById('loginTargetRole').value;
+      var user = document.getElementById('loginUsername').value;
+      var pass = document.getElementById('loginPassword').value;
+      var btn = document.getElementById('btnSubmitLogin');
+
+      if (!user || !pass) {
+        document.getElementById('loginError').innerText = 'Isi username dan password!';
+        document.getElementById('loginError').style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Memeriksa...';
+
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-1"></i> Masuk';
+
+        if (res && res.success) {
+          loginModalInstance.hide();
+          switchView(role);
+          if (role === 'kaprodi' || role === 'tu') {
+            loadRekapData();
+          } else if (role === 'dosen') {
+            initDropdownDosen();
+          }
+        } else {
+          document.getElementById('loginError').innerText = (res && res.message) ? res.message : 'Login gagal.';
+          document.getElementById('loginError').style.display = 'block';
+        }
+      }).verifyLogin(role, user, pass);
+    }
+
+    function loadGlobalDataPublic() {
+      var tbody = document.getElementById('tbodyPublic');
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-3 text-muted">Memuat rekap data...</td></tr>';
+
+      google.script.run.withSuccessHandler(function(data) {
+        globalData = Array.isArray(data) ? data : [];
+        updatePublicTabCounters();
+        renderPublicTable();
+      }).getAllMahasiswa();
+    }
+
+    function checkCategoryUniversal(row, category) {
+      var status = String(row.statusUjian || '').toUpperCase().trim();
+      var tempat = String(row.tempatMagang || '').toUpperCase().trim();
+
+      if (category === 'ALL') return true;
+      if (category === 'BELUM_FORM') return status.indexOf('BELUM MENGISI FORM') !== -1;
+      if (category === 'BELUM_TEMPAT') return (status.indexOf('BELUM MENGISI FORM') !== -1 || tempat === '' || tempat.indexOf('BELUM MENGISI FORM') !== -1);
+      if (category === 'BELUM_DAFTAR') return status === 'BELUM DAFTAR UJIAN';
+      if (category === 'DAFTAR_UJIAN') return status === 'DAFTAR UJIAN';
+      if (category === 'SUDAH_UJIAN') return status.indexOf('SUDAH UJIAN') !== -1;
+      return true;
+    }
+
+    function updatePublicTabCounters() {
+      var cats = ['ALL', 'BELUM_FORM', 'BELUM_TEMPAT', 'BELUM_DAFTAR', 'DAFTAR_UJIAN', 'SUDAH_UJIAN'];
+      cats.forEach(function(cat) {
+        var count = globalData.filter(function(row) { return checkCategoryUniversal(row, cat); }).length;
+        var el = document.getElementById('pub-count-' + cat);
+        if (el) el.innerText = count;
+      });
+    }
+
+    function setTabFilterPublic(tabName, btn) {
+      currentTabPublic = tabName;
+      document.querySelectorAll('#statusTabsPublic .nav-link').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderPublicTable();
+    }
+
+    function getBadgeBerkas(statusBerkas) {
+      var s = String(statusBerkas || '').toLowerCase().trim();
+      if (s === '1' || s.indexOf('lengkap') !== -1) return '<span class="badge bg-success">berkas lengkap</span>';
+      if (s.indexOf('revisi') !== -1 || s.indexOf('kurang') !== -1) return '<span class="badge bg-warning text-dark">berkas Kurang (revisi)</span>';
+      if (s.indexOf('belum di cek') !== -1 || s.indexOf('baru masuk') !== -1) return '<span class="badge bg-info text-dark">berkas baru masuk (belum di cek)</span>';
+      return '<span class="badge bg-secondary">belum mengumpulkan berkas</span>';
+    }
+
+    function renderPublicTable() {
+      var tbody = document.getElementById('tbodyPublic');
+      var keyword = String(document.getElementById('searchPublic').value || '').toLowerCase();
+      tbody.innerHTML = '';
+
+      var filtered = globalData.filter(function(row) {
+        return checkCategoryUniversal(row, currentTabPublic) && 
+               (String(row.nama || '').toLowerCase().indexOf(keyword) !== -1 || String(row.nim || '').indexOf(keyword) !== -1);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Tidak ada data pada kategori ini.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(function(row, idx) {
+        var st = row.statusUjian || 'BELUM MENGISI FORM';
+        tbody.innerHTML += 
+          '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + row.nama + '</strong><br><small class="text-muted">' + row.nim + '</small></td>' +
+            '<td>' + (row.tempatMagang || '-') + '</td>' +
+            '<td><small><strong>Pem:</strong> ' + (row.pembimbing || '-') + '<br><strong>Peng:</strong> ' + (row.penguji || '-') + '</small></td>' +
+            '<td><small>' + (row.tanggalUjian ? (row.hariUjian + ', ' + row.tanggalUjian + '<br>' + row.waktuUjian + ' | ' + row.tempatUjian) : '-') + '</small></td>' +
+            '<td><span class="badge ' + getBadgeColor(st) + '">' + st + '</span></td>' +
+            '<td>' + getBadgeBerkas(row.statusBerkas) + '</td>' +
+            '<td><span class="text-danger small fw-bold">' + (row.ketRevisi || '-') + '</span></td>' +
+          '</tr>';
+      });
+    }
+
+    function searchStudent() {
+      var nim = document.getElementById('inputNIM').value.trim();
+      if(!nim) { alert('Masukkan NIM terlebih dahulu!'); return; }
+      
+      var btn = document.getElementById('btnSearchMhs');
+      btn.disabled = true;
+      btn.innerText = 'Mencari...';
+
+      google.script.run.withSuccessHandler(function(data) {
+        btn.disabled = false;
+        btn.innerText = 'Cek Jadwal & Status';
+
+        if(data && data.found) {
+          document.getElementById('resNama').innerText = data.nama;
+          document.getElementById('resNim').innerText = data.nim;
+          document.getElementById('resKelas').innerText = data.kelas;
+          document.getElementById('resJudul').innerText = data.judul || '-';
+          document.getElementById('resTempat').innerText = data.tempatMagang || '-';
+          document.getElementById('resPembimbing').innerText = data.pembimbing || '-';
+          document.getElementById('resPenguji').innerText = data.penguji || 'Menunggu Penentuan';
+          document.getElementById('resJadwal').innerText = (data.hariUjian && data.tanggalUjian) ? (data.hariUjian + ', ' + data.tanggalUjian + ' Pukul ' + data.waktuUjian) : 'Jadwal belum ditentukan';
+          document.getElementById('resRuang').innerText = data.tempatUjian || '-';
+          
+          document.getElementById('resStatusBerkas').innerHTML = getBadgeBerkas(data.statusBerkas);
+          document.getElementById('resKetRevisi').innerText = data.ketRevisi || '-';
+
+          var st = String(data.statusUjian || 'PROSES').toUpperCase();
+          var badge = document.getElementById('resStatusBadge');
+          badge.innerText = st;
+          badge.className = 'badge fs-6 ' + getBadgeColor(st);
+
+          var btnST = document.getElementById('btnST');
+          if(data.linkSTPem) { btnST.href = data.linkSTPem; btnST.style.display = 'inline-block'; } else { btnST.style.display = 'none'; }
+          
+          var btnZoom = document.getElementById('btnZoom');
+          if(data.linkZoom) { btnZoom.href = data.linkZoom; btnZoom.style.display = 'inline-block'; } else { btnZoom.style.display = 'none'; }
+
+          document.getElementById('resultContainer').style.display = 'block';
+          document.getElementById('notFound').style.display = 'none';
+        } else {
+          document.getElementById('resultContainer').style.display = 'none';
+          document.getElementById('notFound').style.display = 'block';
+        }
+      }).getDataByNIM(nim);
+    }
+
+    function loadRekapData() {
+      google.script.run.withSuccessHandler(function(data) {
+        globalData = Array.isArray(data) ? data : [];
+        globalData.sort(function(a, b) {
+          return getStatusPriority(a.statusUjian) - getStatusPriority(b.statusUjian);
+        });
+        updateAllTabCounters();
+        renderKaprodiTable();
+        renderTUTable();
+      }).getAllMahasiswa();
+    }
+
+    function getStatusPriority(status) {
+      if (!status) return 4;
+      var s = String(status).toUpperCase();
+      if (s.indexOf('SUDAH UJIAN') !== -1) return 1;
+      if (s.indexOf('DAFTAR UJIAN') !== -1) return 2;
+      if (s.indexOf('BELUM DAFTAR') !== -1) return 3;
+      return 4;
+    }
+
+    function getBadgeColor(status) {
+      var s = String(status || '').toUpperCase();
+      if (s.indexOf('SUDAH UJIAN') !== -1) return 'bg-success';
+      if (s.indexOf('DAFTAR UJIAN') !== -1) return 'bg-warning text-dark';
+      if (s.indexOf('BELUM DAFTAR') !== -1) return 'bg-secondary';
+      return 'bg-danger';
+    }
+
+    function updateAllTabCounters() {
+      var cats = ['ALL', 'BELUM_FORM', 'BELUM_TEMPAT', 'BELUM_DAFTAR', 'DAFTAR_UJIAN', 'SUDAH_UJIAN'];
+      cats.forEach(function(cat) {
+        var count = globalData.filter(function(row) { return checkCategoryUniversal(row, cat); }).length;
+        var elK = document.getElementById('k-count-' + cat);
+        var elTU = document.getElementById('tu-count-' + cat);
+        if (elK) elK.innerText = count;
+        if (elTU) elTU.innerText = count;
+      });
+    }
+
+    function setTabFilterKaprodi(tabName, btn) {
+      currentTabKaprodi = tabName;
+      document.querySelectorAll('#statusTabsKaprodi .nav-link').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderKaprodiTable();
+    }
+
+    function renderKaprodiTable() {
+      var tbody = document.getElementById('tbodyKaprodi');
+      var keyword = String(document.getElementById('searchKaprodi').value || '').toLowerCase();
+      tbody.innerHTML = '';
+
+      var filtered = globalData.filter(function(row) {
+        return checkCategoryUniversal(row, currentTabKaprodi) && 
+               (String(row.nama || '').toLowerCase().indexOf(keyword) !== -1 || String(row.nim || '').indexOf(keyword) !== -1);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">Tidak ada data pada kategori ini.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(function(row, idx) {
+        var st = row.statusUjian || 'BELUM MENGISI FORM';
+        tbody.innerHTML += 
+          '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + row.nama + '</strong><br><small class="text-muted">' + row.nim + '</small></td>' +
+            '<td>' + (row.tempatMagang || '-') + '</td>' +
+            '<td><small><strong>Pem:</strong> ' + (row.pembimbing || '-') + '<br><strong>Peng:</strong> ' + (row.penguji || '<span class="text-danger">Belum ada</span>') + '</small></td>' +
+            '<td><small>' + (row.tanggalUjian ? (row.hariUjian + ', ' + row.tanggalUjian + '<br>' + row.waktuUjian + ' | ' + row.tempatUjian) : '<span class="text-danger">Belum dijadwalkan</span>') + '</small></td>' +
+            '<td><span class="badge ' + getBadgeColor(st) + '">' + st + '</span></td>' +
+            '<td>' + getBadgeBerkas(row.statusBerkas) + '</td>' +
+            '<td><span class="text-danger small fw-bold">' + (row.ketRevisi || '-') + '</span></td>' +
+            '<td><button class="btn btn-sm btn-outline-success fw-bold" onclick="openModalKaprodi(' + row.rowIdx + ')"><i class="fa-solid fa-calendar-plus"></i> Atur</button></td>' +
+          '</tr>';
+      });
+    }
+
+    function populatePengujiDropdown(selectId, currentValue) {
+      var select = document.getElementById(selectId);
+      if (!select) return;
+
+      var dosenSet = new Set();
+      globalData.forEach(function(row) {
+        if (row.pembimbing && String(row.pembimbing).trim() !== '') {
+          dosenSet.add(String(row.pembimbing).trim());
+        }
+        if (row.penguji && String(row.penguji).trim() !== '') {
+          dosenSet.add(String(row.penguji).trim());
+        }
+      });
+
+      var valTrim = String(currentValue || '').trim();
+      if (valTrim !== '') {
+        dosenSet.add(valTrim);
+      }
+
+      var sortedDosen = Array.from(dosenSet).sort();
+      select.innerHTML = '<option value="">-- Pilih Dosen Penguji --</option>';
+
+      sortedDosen.forEach(function(namaDosen) {
+        var opt = document.createElement('option');
+        opt.value = namaDosen;
+        opt.text = namaDosen;
+        if (namaDosen === valTrim) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function openModalKaprodi(rowIdx) {
+      var mhs = globalData.find(function(x) { return x.rowIdx === rowIdx; });
+      if (mhs) {
+        document.getElementById('kapRowIdx').value = mhs.rowIdx;
+        document.getElementById('kapNamaMhs').value = mhs.nama + ' (' + mhs.nim + ')';
+        populatePengujiDropdown('kapPenguji', mhs.penguji || '');
+        document.getElementById('kapHari').value = mhs.hariUjian || '';
+        document.getElementById('kapTanggal').value = mhs.tanggalUjian || '';
+        document.getElementById('kapWaktu').value = mhs.waktuUjian || '';
+        document.getElementById('kapTempat').value = mhs.tempatUjian || '';
+        new bootstrap.Modal(document.getElementById('modalJadwalKaprodi')).show();
+      }
+    }
+
+    function saveJadwalKaprodi() {
+      var btn = document.getElementById('btnSaveKaprodi');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      var rowIdx = parseInt(document.getElementById('kapRowIdx').value, 10);
+      
+      google.script.run
+        .withSuccessHandler(function(msg) {
+          btn.disabled = false; btn.innerText = 'Simpan Jadwal';
+          alert(msg);
+          bootstrap.Modal.getInstance(document.getElementById('modalJadwalKaprodi')).hide();
+          loadRekapData();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.innerText = 'Simpan Jadwal';
+          alert('Gagal menyimpan jadwal: ' + (err && err.message ? err.message : err));
+        })
+        .updateJadwalUjian(
+          rowIdx,
+          document.getElementById('kapHari').value,
+          document.getElementById('kapTanggal').value,
+          document.getElementById('kapWaktu').value,
+          document.getElementById('kapTempat').value,
+          document.getElementById('kapPenguji').value
+        );
+    }
+
+    function openRekapDosenModal() {
+      var mapDosen = {};
+      globalData.forEach(function(row) {
+        if (row.pembimbing) {
+          if (!mapDosen[row.pembimbing]) mapDosen[row.pembimbing] = { pem: 0, peng: 0 };
+          mapDosen[row.pembimbing].pem++;
+        }
+        if (row.penguji) {
+          if (!mapDosen[row.penguji]) mapDosen[row.penguji] = { pem: 0, peng: 0 };
+          mapDosen[row.penguji].peng++;
+        }
+      });
+
+      var tbody = document.getElementById('tbodyRekapDosen');
+      tbody.innerHTML = '';
+      var i = 1;
+      for (var dosen in mapDosen) {
+        tbody.innerHTML += '<tr><td>' + (i++) + '</td><td>' + dosen + '</td><td class="text-center fw-bold">' + mapDosen[dosen].pem + '</td><td class="text-center fw-bold">' + mapDosen[dosen].peng + '</td></tr>';
+      }
+      new bootstrap.Modal(document.getElementById('modalRekapDosen')).show();
+    }
+
+    function initDropdownDosen() {
+      var select = document.getElementById('selectDosen');
+      select.innerHTML = '<option value="">-- Memuat daftar nama dosen... --</option>';
+
+      google.script.run.withSuccessHandler(function(data) {
+        globalData = Array.isArray(data) ? data : [];
+        var dosenSet = new Set();
+
+        globalData.forEach(function(row) {
+          if (row.pembimbing && String(row.pembimbing).trim() !== '') dosenSet.add(String(row.pembimbing).trim());
+          if (row.penguji && String(row.penguji).trim() !== '') dosenSet.add(String(row.penguji).trim());
+        });
+
+        var sortedDosen = Array.from(dosenSet).sort();
+        select.innerHTML = '<option value="">-- Pilih Nama Dosen --</option>';
+        sortedDosen.forEach(function(namaDosen) {
+          var opt = document.createElement('option');
+          opt.value = namaDosen;
+          opt.text = namaDosen;
+          select.appendChild(opt);
+        });
+      }).getAllMahasiswa();
+    }
+
+    function filterDosen() {
+      var selectedDosen = document.getElementById('selectDosen').value;
+      var tbody = document.getElementById('tbodyDosen');
+
+      if (!selectedDosen) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Silakan pilih nama dosen pada pilihan di atas.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      var filtered = globalData.filter(function(row) {
+        return String(row.pembimbing || '').trim() === selectedDosen || String(row.penguji || '').trim() === selectedDosen;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada data mahasiswa untuk dosen tersebut.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(function(row) {
+        var peran = [];
+        if (String(row.pembimbing || '').trim() === selectedDosen) peran.push('Pembimbing');
+        if (String(row.penguji || '').trim() === selectedDosen) peran.push('Penguji');
+        var st = row.statusUjian || 'PROSES';
+
+        tbody.innerHTML += 
+          '<tr>' +
+            '<td class="fw-bold">' + row.nama + '</td>' +
+            '<td>' + row.nim + '</td>' +
+            '<td><span class="badge bg-info text-dark">' + peran.join(' & ') + '</span></td>' +
+            '<td>' + (row.judul || '-') + '</td>' +
+            '<td>' + (row.tanggalUjian ? (row.hariUjian + ', ' + row.tanggalUjian + ' (' + row.waktuUjian + ') - ' + row.tempatUjian) : 'Belum dijadwalkan') + '</td>' +
+            '<td><span class="badge ' + getBadgeColor(st) + '">' + st + '</span></td>' +
+            '<td>' + (row.linkSTPem ? '<a href="' + row.linkSTPem + '" target="_blank" class="btn btn-sm btn-danger"><i class="fa-solid fa-file-pdf"></i> ST</a>' : '-') + '</td>' +
+          '</tr>';
+      });
+    }
+
+    function setTabFilterTU(tabName, btn) {
+      currentTabTU = tabName;
+      document.querySelectorAll('#statusTabsTU .nav-link').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderTUTable();
+    }
+
+    function renderTUTable() {
+      var tbody = document.getElementById('tbodyTU');
+      var keyword = String(document.getElementById('searchTU').value || '').toLowerCase();
+      tbody.innerHTML = '';
+
+      var filtered = globalData.filter(function(row) {
+        return checkCategoryUniversal(row, currentTabTU) && 
+               (String(row.nama || '').toLowerCase().indexOf(keyword) !== -1 || String(row.nim || '').indexOf(keyword) !== -1);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">Tidak ada data pada kategori ini.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(function(row, idx) {
+        var st = row.statusUjian || 'BELUM MENGISI FORM';
+        tbody.innerHTML += 
+          '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + row.nama + '</strong><br><small class="text-muted">' + row.nim + '</small></td>' +
+            '<td>' + (row.tempatMagang || '-') + '</td>' +
+            '<td><small><strong>Pem:</strong> ' + (row.pembimbing || '-') + '<br><strong>Peng:</strong> ' + (row.penguji || '-') + '</small></td>' +
+            '<td><small>' + (row.tanggalUjian ? (row.hariUjian + ', ' + row.tanggalUjian + '<br>' + row.waktuUjian + ' | ' + row.tempatUjian) : '-') + '</small></td>' +
+            '<td><span class="badge ' + getBadgeColor(st) + '">' + st + '</span></td>' +
+            '<td>' + getBadgeBerkas(row.statusBerkas) + '</td>' +
+            '<td><span class="text-danger small fw-bold">' + (row.ketRevisi || '-') + '</span></td>' +
+            '<td>' +
+              '<button class="btn btn-sm btn-outline-dark mb-1" onclick="openModalTU(' + row.rowIdx + ')"><i class="fa-solid fa-pen"></i> Edit</button> ' +
+              '<button class="btn btn-sm btn-danger mb-1" onclick="cetakBeritaAcara(' + row.rowIdx + ')"><i class="fa-solid fa-print"></i> Berita Acara</button>' +
+            '</td>' +
+          '</tr>';
+      });
+    }
+
+    function openModalTU(rowIdx) {
+      var mhs = globalData.find(function(x) { return x.rowIdx === rowIdx; });
+      if (mhs) {
+        document.getElementById('tuRowIdx').value = mhs.rowIdx;
+        document.getElementById('tuNamaMhs').value = mhs.nama + ' (' + mhs.nim + ')';
+        document.getElementById('tuJudul').value = mhs.judul || '';
+        document.getElementById('tuTempatMagang').value = mhs.tempatMagang || '';
+        document.getElementById('tuStatusUjian').value = mhs.statusUjian || 'BELUM DAFTAR UJIAN';
+        document.getElementById('tuStatusBerkas').value = mhs.statusBerkas || 'belum mengumpulkan berkas';
+        document.getElementById('tuKetRevisi').value = mhs.ketRevisi || '';
+        document.getElementById('tuPembimbing').value = mhs.pembimbing || '';
+        populatePengujiDropdown('tuPenguji', mhs.penguji || '');
+        document.getElementById('tuHari').value = mhs.hariUjian || '';
+        document.getElementById('tuTanggal').value = mhs.tanggalUjian || '';
+        document.getElementById('tuWaktu').value = mhs.waktuUjian || '';
+        document.getElementById('tuRuang').value = mhs.tempatUjian || '';
+        document.getElementById('tuDrivePKN').value = mhs.drivePKN || '';
+        document.getElementById('tuZoom').value = mhs.linkZoom || '';
+        new bootstrap.Modal(document.getElementById('modalEditTU')).show();
+      }
+    }
+
+    function saveAdminTU() {
+      var btn = document.getElementById('btnSaveTU');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      var rowIdx = parseInt(document.getElementById('tuRowIdx').value, 10);
+
+      var payload = {
+        judul: document.getElementById('tuJudul').value,
+        tempatMagang: document.getElementById('tuTempatMagang').value,
+        statusUjian: document.getElementById('tuStatusUjian').value,
+        statusBerkas: document.getElementById('tuStatusBerkas').value,
+        ketRevisi: document.getElementById('tuKetRevisi').value,
+        pembimbing: document.getElementById('tuPembimbing').value,
+        penguji: document.getElementById('tuPenguji').value,
+        hari: document.getElementById('tuHari').value,
+        tanggal: document.getElementById('tuTanggal').value,
+        waktu: document.getElementById('tuWaktu').value,
+        tempat: document.getElementById('tuRuang').value,
+        drivePKN: document.getElementById('tuDrivePKN').value,
+        linkZoom: document.getElementById('tuZoom').value
+      };
+
+      google.script.run
+        .withSuccessHandler(function(msg) {
+          btn.disabled = false; btn.innerText = 'Simpan Semua Perubahan';
+          alert(msg);
+          bootstrap.Modal.getInstance(document.getElementById('modalEditTU')).hide();
+          loadRekapData();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.innerText = 'Simpan Semua Perubahan';
+          alert('Gagal menyimpan data TU: ' + (err && err.message ? err.message : err));
+        })
+        .updateDataAdminTU(rowIdx, payload);
+    }
+
+    function cetakBeritaAcara(rowIdx) {
+      var mhs = globalData.find(function(x) { return x.rowIdx === rowIdx; });
+      if (mhs) {
+        var tglUjian = mhs.tanggalUjian || '........................';
+        
+        document.getElementById('baTanggal').innerText = tglUjian;
+        document.getElementById('baTglTtd').innerText = tglUjian;
+        document.getElementById('baTglTtd2').innerText = tglUjian;
+        document.getElementById('baTglTtd3').innerText = tglUjian;
+
+        document.getElementById('baNama').innerText = mhs.nama;
+        document.getElementById('baNim').innerText = mhs.nim;
+        document.getElementById('baJudul').innerText = mhs.judul || '-';
+        document.getElementById('baPenguji').innerText = mhs.penguji || '-';
+        document.getElementById('baPembimbing').innerText = mhs.pembimbing || '-';
+        document.getElementById('baTtdPembimbing').innerText = mhs.pembimbing || '( .................................... )';
+        document.getElementById('baTtdPenguji').innerText = mhs.penguji || '( .................................... )';
+
+        document.getElementById('baNama2').innerText = mhs.nama;
+        document.getElementById('baNim2').innerText = mhs.nim;
+        document.getElementById('baJudul2').innerText = mhs.judul || '-';
+
+        document.getElementById('baPembimbing2').innerText = mhs.pembimbing || '-';
+        document.getElementById('baNama3').innerText = mhs.nama;
+        document.getElementById('baJudul3').innerText = mhs.judul || '-';
+        document.getElementById('baTtdPembimbing2').innerText = mhs.pembimbing || '( .................................... )';
+
+        document.getElementById('baNama4').innerText = mhs.nama;
+        document.getElementById('baNim4').innerText = mhs.nim;
+        document.getElementById('baJudul4').innerText = mhs.judul || '-';
+        
+        window.print();
+      }
+    }
+  </script>
+</body>
+</html>
